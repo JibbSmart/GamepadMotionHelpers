@@ -4,7 +4,9 @@
 
 #pragma once
 
+#ifndef _USE_MATH_DEFINES
 #define _USE_MATH_DEFINES
+#endif
 #include <math.h>
 #include <algorithm> // std::min, std::max and std::clamp
 
@@ -15,6 +17,8 @@ class GamepadMotion;
 
 namespace GamepadMotionHelpers
 {
+	constexpr float Pi = 3.14159265358979323846f;
+
 	struct GyroCalibration
 	{
 		float X;
@@ -170,15 +174,14 @@ namespace GamepadMotionHelpers
 		return static_cast<CalibrationMode>(~static_cast<int>(a));
 	}
 	
-	// https://stackoverflow.com/a/23152590/1130520
 	inline CalibrationMode& operator|=(CalibrationMode& a, CalibrationMode b)
 	{
-		return (CalibrationMode&)((int&)(a) |= static_cast<int>(b));
+		return a = (a | b);
 	}
 	
 	inline CalibrationMode& operator&=(CalibrationMode& a, CalibrationMode b)
 	{
-		return (CalibrationMode&)((int&)(a) &= static_cast<int>(b));
+		return a = (a & b);
 	}
 }
 
@@ -571,7 +574,7 @@ namespace GamepadMotionHelpers
 
 		const Vec axis = Vec(inGyroX, inGyroY, inGyroZ);
 		const Vec accel = Vec(inAccelX, inAccelY, inAccelZ);
-		const float angleSpeed = axis.Length() * (float)M_PI / 180.0f;
+		const float angleSpeed = axis.Length() * Pi / 180.0f;
 		const float angle = angleSpeed * deltaTime;
 
 		// rotate
@@ -835,7 +838,7 @@ namespace GamepadMotionHelpers
 					if (crossLength > 0.f)
 					{
 						const float thisDotPrev = std::clamp(thisNormal.Dot(previousNormal), -1.f, 1.f);
-						const float angleChange = acosf(thisDotPrev) * 180.0f / (float)M_PI;
+						const float angleChange = acosf(thisDotPrev) * 180.0f / Pi;
 						const float anglePerSecond = angleChange / MinMaxWindow.TimeSampled;
 						angularVelocity *= anglePerSecond / crossLength;
 					}
@@ -964,7 +967,7 @@ namespace GamepadMotionHelpers
 		if (crossLength > 0.f)
 		{
 			const float thisDotPrev = std::clamp(thisNormal.Dot(previousNormal), -1.f, 1.f);
-			const float angleChange = acosf(thisDotPrev) * 180.0f / (float)M_PI;
+			const float angleChange = acosf(thisDotPrev) * 180.0f / Pi;
 			const float anglePerSecond = angleChange / deltaTime;
 			angularVelocity *= anglePerSecond / crossLength;
 		}
